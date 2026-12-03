@@ -1,13 +1,36 @@
 # vault-plugin-secrets-auth0
 
 [![CI](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/ci.yml/badge.svg)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Believe-SA/vault-plugin-secrets-auth0)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/releases/latest)
+[![Release](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/release.yml/badge.svg)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/release.yml)
+[![CodeQL](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/codeql-analysis.yml)
+[![SAST](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/sast.yml/badge.svg)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/sast.yml)
+[![Vulnerabilities](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/vulnerabilities.yml/badge.svg)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/vulnerabilities.yml)
+[![Latest release](https://img.shields.io/github/v/release/Believe-SA/vault-plugin-secrets-auth0?sort=semver&logo=github)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/releases/latest)
+[![Go version](https://img.shields.io/github/go-mod/go-version/Believe-SA/vault-plugin-secrets-auth0?logo=go)](go.mod)
+[![Go Report Card](https://goreportcard.com/badge/github.com/Believe-SA/vault-plugin-secrets-auth0)](https://goreportcard.com/report/github.com/Believe-SA/vault-plugin-secrets-auth0)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
+**Vault compatibility** — the compiled plugin is registered, mounted and exercised inside a real Vault server in CI:
+
+| Vault | Status |
+|---|---|
+| 2.1.x | [![](https://img.shields.io/github/actions/workflow/status/Believe-SA/vault-plugin-secrets-auth0/ci.yml?job=Vault+2.1.1&label=2.1.1)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/ci.yml) |
+| 2.0.x | [![](https://img.shields.io/github/actions/workflow/status/Believe-SA/vault-plugin-secrets-auth0/ci.yml?job=Vault+2.0.4&label=2.0.4)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/ci.yml) |
+| 1.21.x | [![](https://img.shields.io/github/actions/workflow/status/Believe-SA/vault-plugin-secrets-auth0/ci.yml?job=Vault+1.21.4&label=1.21.4)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/ci.yml) |
+| latest GA | [![](https://img.shields.io/github/actions/workflow/status/Believe-SA/vault-plugin-secrets-auth0/ci.yml?job=Vault+latest&label=latest)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/ci.yml) |
+
+**Platforms** — cross-compiled in CI (releases ship linux and darwin):
+
+| OS | amd64 | arm64 |
+|---|---|---|
+| ![linux](https://img.shields.io/badge/linux-FCC624?logo=linux&logoColor=black) | [![](https://img.shields.io/github/actions/workflow/status/Believe-SA/vault-plugin-secrets-auth0/ci.yml?job=Build+linux%2Famd64&label=amd64)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/ci.yml) | [![](https://img.shields.io/github/actions/workflow/status/Believe-SA/vault-plugin-secrets-auth0/ci.yml?job=Build+linux%2Farm64&label=arm64)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/ci.yml) |
+| ![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white) | [![](https://img.shields.io/github/actions/workflow/status/Believe-SA/vault-plugin-secrets-auth0/ci.yml?job=Build+darwin%2Famd64&label=amd64)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/ci.yml) | [![](https://img.shields.io/github/actions/workflow/status/Believe-SA/vault-plugin-secrets-auth0/ci.yml?job=Build+darwin%2Farm64&label=arm64)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/ci.yml) |
+| ![FreeBSD](https://img.shields.io/badge/FreeBSD-AB2B28?logo=freebsd&logoColor=white) | [![](https://img.shields.io/github/actions/workflow/status/Believe-SA/vault-plugin-secrets-auth0/ci.yml?job=Build+freebsd%2Famd64&label=amd64)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/ci.yml) | [![](https://img.shields.io/github/actions/workflow/status/Believe-SA/vault-plugin-secrets-auth0/ci.yml?job=Build+freebsd%2Farm64&label=arm64)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/ci.yml) |
+| ![OpenBSD](https://img.shields.io/badge/OpenBSD-F2CA30?logo=openbsd&logoColor=black) | [![](https://img.shields.io/github/actions/workflow/status/Believe-SA/vault-plugin-secrets-auth0/ci.yml?job=Build+openbsd%2Famd64&label=amd64)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/ci.yml) | [![](https://img.shields.io/github/actions/workflow/status/Believe-SA/vault-plugin-secrets-auth0/ci.yml?job=Build+openbsd%2Farm64&label=arm64)](https://github.com/Believe-SA/vault-plugin-secrets-auth0/actions/workflows/ci.yml) |
 
 Vault secrets engine for Auth0, multi-tenant on a single mount. Each read of a role creates a new M2M client (application) with the role's grants, and returns its client ID and secret under a Vault lease. The client is deleted when the lease expires or is revoked, replacing long-lived client credentials with short-lived ones.
 
 Every read creates a different client: the client ID (the token's **azp**) changes each time. Client metadata set on the role (e.g. **ratelimit_tier**) is copied to every created client.
-
-Tested against Vault 1.21 and 2.x.
 
 ## Install a pre-built binary
 
